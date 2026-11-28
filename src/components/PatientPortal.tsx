@@ -89,8 +89,8 @@ export default function PatientPortal({ patient, initialRecords, mode, referral 
             </div>
 
             {isHospital && showWristband && (
-              <div className="mt-4 max-w-md">
-                <WristbandQrCard patient={patient} compact />
+              <div className="mt-4 max-w-xl">
+                <WristbandQrCard patient={patient} records={records} compact />
               </div>
             )}
           </section>
