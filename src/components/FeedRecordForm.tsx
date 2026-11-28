@@ -1,9 +1,11 @@
 "use client";
 
 import {
+  Activity,
   AlertTriangle,
   Camera,
   CheckCircle2,
+  Cpu,
   FileText,
   FileUp,
   Globe,
@@ -27,12 +29,14 @@ import { compressImageToBase64 } from "@/lib/image-compress";
 import {
   CATEGORIES,
   CATEGORY_LABELS,
+  type BiomedicalEntity,
   type CaptureMode,
   type Category,
   type ClinicalRecord,
   type ConflictResult,
   type RecordDetails,
   type ReportValue,
+  type XRayTriageResult,
 } from "@/lib/types";
 
 interface FieldDef {
@@ -219,8 +223,45 @@ export default function FeedRecordForm({ patientId, onSaved }: Props) {
     summary: string;
     extractedValues: ReportValue[];
     unstructuredNotes: string;
+    mlImagingTriage?: XRayTriageResult;
   } | null>(null);
   const reportFileInputRef = useRef<HTMLInputElement>(null);
+
+  // --- ML Biomedical NER State ---
+  const [liveMlEntities, setLiveMlEntities] = useState<BiomedicalEntity[]>([]);
+  const [nerLoading, setNerLoading] = useState(false);
+
+  async function extractLiveNer(customText?: string) {
+    const textToAnalyze =
+      typeof customText === "string"
+        ? customText
+        : [
+            title,
+            ...Object.values(values),
+            unstructuredNotes,
+          ]
+            .filter(Boolean)
+            .join(". ");
+
+    if (!textToAnalyze.trim()) return;
+
+    setNerLoading(true);
+    try {
+      const res = await fetch("/api/ml/biomedical-ner", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text: textToAnalyze }),
+      });
+      const data = await res.json();
+      if (Array.isArray(data.entities) && data.entities.length > 0) {
+        setLiveMlEntities(data.entities);
+      }
+    } catch (err) {
+      console.warn("Live NER extraction error:", err);
+    } finally {
+      setNerLoading(false);
+    }
+  }
 
   const form = FORMS[category];
   const busy = phase !== "idle" || voiceExtracting || scanBusy || reportUploading;
@@ -244,15 +285,25 @@ export default function FeedRecordForm({ patientId, onSaved }: Props) {
     setUnstructuredNotes("");
     setAiBanner(null);
     setCaptureMode("manual");
+    setLiveMlEntities([]);
   }
 
   function quickFill(next: Category) {
     setCategory(next);
-    setTitle(FORMS[next].sample.title);
-    setValues({ ...FORMS[next].sample.values });
-    setUnstructuredNotes(FORMS[next].sample.notes || "");
+    const sample = FORMS[next].sample;
+    setTitle(sample.title);
+    setValues({ ...sample.values });
+    setUnstructuredNotes(sample.notes || "");
     setAiBanner(null);
     setCaptureMode("manual");
+
+    // Automatically extract ML NER entities for the sample
+    const sampleText = [
+      sample.title,
+      ...Object.values(sample.values),
+      sample.notes || "",
+    ].filter(Boolean).join(". ");
+    void extractLiveNer(sampleText);
   }
 
   function buildHybridDetails(extra?: Partial<RecordDetails>): RecordDetails {
@@ -273,6 +324,7 @@ export default function FeedRecordForm({ patientId, onSaved }: Props) {
       structured,
       unstructured_notes: unstructuredNotes.trim() || undefined,
       capture_mode: captureMode,
+      ml_entities: liveMlEntities.length > 0 ? liveMlEntities : undefined,
       ...extra,
     };
     return details;
@@ -544,21 +596,52 @@ export default function FeedRecordForm({ patientId, onSaved }: Props) {
       formData.append("patient_id", patientId);
       formData.append("report_type", reportTypeSelect);
 
-      const response = await fetch("/api/ai/parse-report", {
+      const isImagingCandidate =
+        reportTypeSelect === "imaging" ||
+        file.type.startsWith("image/") ||
+        file.name.toLowerCase().includes("xray") ||
+        file.name.toLowerCase().includes("x-ray") ||
+        file.name.toLowerCase().includes("chest");
+
+      const parsePromise = fetch("/api/ai/parse-report", {
         method: "POST",
         body: formData,
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error ?? "Failed to parse report.");
+
+      // In parallel: run Chest X-Ray ViT Triage for imaging candidates
+      const triagePromise = isImagingCandidate
+        ? (async () => {
+            try {
+              const triageFormData = new FormData();
+              triageFormData.append("file", file);
+              const res = await fetch("/api/ml/xray-triage", {
+                method: "POST",
+                body: triageFormData,
+              });
+              if (res.ok) return (await res.json()) as XRayTriageResult;
+            } catch (err) {
+              console.warn("Non-blocking X-ray ViT triage error:", err);
+            }
+            return null;
+          })()
+        : Promise.resolve(null);
+
+      const [parseRes, triageResult] = await Promise.all([parsePromise, triagePromise]);
+      const data = await parseRes.json();
+      if (!parseRes.ok) throw new Error(data.error ?? "Failed to parse report.");
 
       const { file_url, parsed } = data;
       setReportPreview({
         fileUrl: file_url,
-        reportType: parsed.report_type || "blood_report",
-        title: parsed.title || "Clinical Diagnostic Report",
+        reportType: parsed.report_type || (isImagingCandidate ? "imaging" : "blood_report"),
+        title: parsed.title || (isImagingCandidate ? "Chest Radiograph / Imaging" : "Clinical Diagnostic Report"),
         summary: parsed.summary || "",
         extractedValues: parsed.extracted_values || [],
         unstructuredNotes: parsed.unstructured_notes || "",
+        mlImagingTriage:
+          triageResult && triageResult.predictions && triageResult.predictions.length > 0
+            ? triageResult
+            : undefined,
       });
       toast.success("Report parsed successfully. Review the extracted table below.");
     } catch (err) {
@@ -605,6 +688,7 @@ export default function FeedRecordForm({ patientId, onSaved }: Props) {
       report_values: reportPreview.extractedValues,
       file_url: reportPreview.fileUrl || undefined,
       capture_mode: "report_upload",
+      ml_imaging_triage: reportPreview.mlImagingTriage,
     };
 
     const pending: Pending = {
@@ -925,6 +1009,63 @@ export default function FeedRecordForm({ patientId, onSaved }: Props) {
           />
         </div>
 
+        {/* Live Biomedical NER Preview & Trigger */}
+        <div className="rounded-lg border border-slate-200 bg-slate-50/80 p-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-slate-700 text-[11px]">
+              <Cpu className="h-3.5 w-3.5 text-medteal" />
+              Biomedical ML (d4data/biomedical-ner-all)
+            </span>
+            <button
+              type="button"
+              onClick={() => void extractLiveNer()}
+              disabled={nerLoading || !title.trim()}
+              className="inline-flex items-center gap-1 rounded bg-white px-2 py-1 text-[11px] font-semibold text-slate-700 border border-slate-200 hover:bg-slate-100 disabled:opacity-50 transition"
+            >
+              {nerLoading ? (
+                <Loader2 className="h-3 w-3 animate-spin text-medteal" />
+              ) : (
+                <Sparkles className="h-3 w-3 text-medteal" />
+              )}
+              Preview NER Tags
+            </button>
+          </div>
+
+          {liveMlEntities.length > 0 ? (
+            <div className="mt-2 flex flex-wrap gap-1.5 pt-2 border-t border-slate-200/80">
+              {liveMlEntities.map((ent, i) => {
+                const isMed = ent.label.toLowerCase() === "medication" || ent.label.toLowerCase() === "dosage";
+                const isDisease =
+                  ent.label.toLowerCase().includes("disease") ||
+                  ent.label.toLowerCase().includes("symptom") ||
+                  ent.label.toLowerCase().includes("disorder");
+
+                const badgeStyle = isMed
+                  ? "bg-teal-50 text-teal-800 border-teal-200"
+                  : isDisease
+                  ? "bg-rose-50 text-rose-800 border-rose-200"
+                  : "bg-slate-100 text-slate-700 border-slate-200";
+
+                return (
+                  <span
+                    key={i}
+                    className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium ${badgeStyle}`}
+                    title={`Label: ${ent.label} · Confidence: ${Math.round(ent.score * 100)}%`}
+                  >
+                    <span className="opacity-70 text-[10px] uppercase font-bold">{ent.label}:</span>
+                    <span className="font-semibold">{ent.word}</span>
+                    <span className="opacity-60 text-[10px] font-mono">({Math.round(ent.score * 100)}%)</span>
+                  </span>
+                );
+              })}
+            </div>
+          ) : (
+            <p className="mt-1 text-[11px] text-slate-500">
+              Auto-extracts Medications, Dosages, Signs &amp; Symptoms from input into structured tags on save.
+            </p>
+          )}
+        </div>
+
         <button type="submit" className="btn btn-primary w-full py-2.5" disabled={busy || !title.trim()}>
           {busy && <Loader2 className="h-4 w-4 animate-spin" />}
           {phase === "checking" ? "Running AI safety check…" : phase === "saving" ? "Saving…" : "Check & Save Record"}
@@ -1046,6 +1187,64 @@ export default function FeedRecordForm({ patientId, onSaved }: Props) {
                       <p className="mt-0.5 text-slate-800">{reportPreview.summary}</p>
                     </div>
                   )}
+
+                  {/* ML Imaging Triage (ViT) Card */}
+                  {reportPreview.mlImagingTriage &&
+                    reportPreview.mlImagingTriage.predictions &&
+                    reportPreview.mlImagingTriage.predictions.length > 0 && (
+                      <div className="rounded-lg border border-slate-200 bg-slate-50/90 p-3.5 text-xs shadow-sm">
+                        <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-200 pb-2">
+                          <div className="flex items-center gap-1.5 font-semibold text-slate-800">
+                            <Activity className="h-3.5 w-3.5 text-medteal" />
+                            <span>ML Imaging Triage (ViT)</span>
+                            <span className="rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-mono text-slate-600">
+                              vit-finetuned-chest-xray-pneumonia
+                            </span>
+                          </div>
+                          {reportPreview.mlImagingTriage.is_high_risk ? (
+                            <span className="inline-flex items-center gap-1 rounded bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-700 border border-red-300 animate-pulse">
+                              <AlertTriangle className="h-3 w-3" />
+                              High Risk Alert: Pneumonia
+                            </span>
+                          ) : (
+                            <span className="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
+                              Normal Screening
+                            </span>
+                          )}
+                        </div>
+
+                        {/* Probability bars */}
+                        <div className="mt-2.5 space-y-1.5">
+                          {reportPreview.mlImagingTriage.predictions.map((pred) => {
+                            const pct = Math.round(pred.score * 100);
+                            const isPneumonia = pred.label.toUpperCase().includes("PNEUMONIA");
+                            return (
+                              <div key={pred.label} className="space-y-0.5">
+                                <div className="flex justify-between text-[11px] font-medium text-slate-700">
+                                  <span>{pred.label}</span>
+                                  <span className="font-mono font-semibold">{pct}%</span>
+                                </div>
+                                <div className="h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+                                  <div
+                                    className={`h-full rounded-full ${
+                                      isPneumonia && pct > 70
+                                        ? "bg-red-500"
+                                        : isPneumonia
+                                        ? "bg-amber-500"
+                                        : "bg-emerald-500"
+                                    }`}
+                                    style={{ width: `${pct}%` }}
+                                  />
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                        <p className="mt-2 text-[10px] text-slate-500 italic">
+                          AI triage aid — requires clinician confirmation.
+                        </p>
+                      </div>
+                    )}
 
                   {/* Extracted Lab Values Table */}
                   <div>

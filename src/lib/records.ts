@@ -105,7 +105,21 @@ export function buildEmbeddingContent(record: {
     parts.push(`Raw Input: ${details.raw_input}`);
   }
 
-  // 4. AI Alert:
+  // 4. ML Extracted Entities & ViT Imaging Triage:
+  if (Array.isArray(details.ml_entities) && details.ml_entities.length > 0) {
+    const entityStr = details.ml_entities.map((e) => `${e.label}: ${e.word}`).join(", ");
+    parts.push(`Biomedical Entities: ${entityStr}`);
+  }
+  if (details.ml_imaging_triage && typeof details.ml_imaging_triage === "object") {
+    const triage = details.ml_imaging_triage;
+    parts.push(
+      `Chest X-Ray ViT Triage: ${triage.top_label || "Unknown"} (Confidence: ${
+        triage.confidence || "N/A"
+      }, High-Risk: ${triage.is_high_risk ? "YES" : "NO"})`
+    );
+  }
+
+  // 5. AI Alert:
   parts.push(`AI Alert: ${record.ai_alert || "None"}`);
 
   return parts.join(" | ");

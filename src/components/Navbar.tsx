@@ -32,20 +32,23 @@ export default function Navbar({ hospitalName, city }: NavbarProps) {
         </Link>
 
         {hospitalName ? (
-          <div className="flex items-center gap-4 text-sm">
-            <span className="hidden items-center gap-2 text-slate-300 sm:flex">
-              <Building2 className="h-4 w-4" />
-              {hospitalName}
-              {city ? `, ${city}` : ""}
+          <div className="flex items-center gap-3 sm:gap-4 text-xs sm:text-sm">
+            <span className="flex items-center gap-1.5 text-slate-300 max-w-[150px] sm:max-w-xs truncate">
+              <Building2 className="h-3.5 w-3.5 shrink-0 text-teal-400" />
+              <span className="truncate font-medium">
+                {hospitalName}
+                {city ? `, ${city}` : ""}
+              </span>
             </span>
             <button
               type="button"
               onClick={signOut}
               disabled={signingOut}
-              className="flex items-center gap-1.5 rounded-md px-2 py-1 text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-60"
+              className="flex items-center gap-1.5 rounded-md px-2 py-1 text-slate-300 hover:bg-slate-800 hover:text-white disabled:opacity-60 shrink-0"
+              title="Sign out of hospital session"
             >
-              <LogOut className="h-4 w-4" />
-              Sign out
+              <LogOut className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span className="hidden sm:inline">Sign out</span>
             </button>
           </div>
         ) : (

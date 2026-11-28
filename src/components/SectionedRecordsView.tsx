@@ -4,6 +4,7 @@ import {
   Activity,
   AlertTriangle,
   ClipboardList,
+  Cpu,
   ExternalLink,
   FileText,
   FlaskConical,
@@ -21,9 +22,11 @@ import { useMemo, useState } from "react";
 import { formatTimestamp, humanizeKey } from "@/lib/format";
 import {
   CATEGORY_LABELS,
+  type BiomedicalEntity,
   type Category,
   type ClinicalRecord,
   type ReportValue,
+  type XRayTriageResult,
 } from "@/lib/types";
 
 type TabId = "all" | "reports" | "meds" | "diet" | "alerts";
@@ -77,6 +80,10 @@ function RecordCard({ record }: { record: ClinicalRecord }) {
   const reportValues = Array.isArray(rawDetails.report_values) ? (rawDetails.report_values as ReportValue[]) : [];
   const fileUrl = typeof rawDetails.file_url === "string" ? rawDetails.file_url : null;
   const captureMode = typeof rawDetails.capture_mode === "string" ? rawDetails.capture_mode : null;
+  const mlEntities = Array.isArray(rawDetails.ml_entities) ? (rawDetails.ml_entities as BiomedicalEntity[]) : [];
+  const mlImagingTriage = isPlainObject(rawDetails.ml_imaging_triage)
+    ? (rawDetails.ml_imaging_triage as XRayTriageResult)
+    : null;
 
   const isMed = record.category === "injection" || record.category === "medicine";
   const hasAlert = !!record.ai_severity && record.ai_severity !== "none";
@@ -93,6 +100,8 @@ function RecordCard({ record }: { record: ClinicalRecord }) {
     "report_values",
     "file_url",
     "capture_mode",
+    "ml_entities",
+    "ml_imaging_triage",
     ...(isMed ? BADGE_KEYS : []),
   ]);
 
@@ -216,6 +225,93 @@ function RecordCard({ record }: { record: ClinicalRecord }) {
                 <ExternalLink className="h-3.5 w-3.5" />
                 View Original Uploaded Report
               </a>
+            </div>
+          )}
+
+          {/* ML Chest X-Ray Vision Transformer (ViT) Triage */}
+          {mlImagingTriage && mlImagingTriage.predictions && mlImagingTriage.predictions.length > 0 && (
+            <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/90 p-3 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-1.5 border-b border-slate-200/80 pb-2">
+                <div className="flex items-center gap-1.5 font-semibold text-slate-800">
+                  <Activity className="h-3.5 w-3.5 text-medteal" />
+                  <span>ML Imaging Triage (ViT)</span>
+                  <span className="rounded bg-slate-200 px-1.5 py-0.2 text-[10px] font-mono text-slate-600">
+                    vit-finetuned-chest-xray-pneumonia
+                  </span>
+                </div>
+                {mlImagingTriage.is_high_risk ? (
+                  <span className="inline-flex items-center gap-1 rounded bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-700 border border-red-300">
+                    <AlertTriangle className="h-3 w-3" />
+                    High Risk Detected
+                  </span>
+                ) : (
+                  <span className="rounded bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
+                    Normal Screening
+                  </span>
+                )}
+              </div>
+
+              {/* Horizontal probability bars */}
+              <div className="mt-2.5 space-y-1.5">
+                {mlImagingTriage.predictions.map((pred) => {
+                  const pct = Math.round(pred.score * 100);
+                  const isPneumonia = pred.label.toUpperCase().includes("PNEUMONIA");
+                  return (
+                    <div key={pred.label} className="space-y-0.5">
+                      <div className="flex justify-between text-[11px] font-medium text-slate-700">
+                        <span>{pred.label}</span>
+                        <span className="font-mono font-semibold">{pct}%</span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-slate-200 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            isPneumonia && pct > 70 ? "bg-red-500" : isPneumonia ? "bg-amber-500" : "bg-emerald-500"
+                          }`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+              <p className="mt-2 text-[10px] text-slate-500 italic">
+                AI triage aid — requires clinician confirmation.
+              </p>
+            </div>
+          )}
+
+          {/* Biomedical NER Tags (d4data/biomedical-ner-all) */}
+          {mlEntities.length > 0 && (
+            <div className="mt-3 flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 mr-1">
+                <Cpu className="h-3 w-3 text-medteal" />
+                Biomedical NER:
+              </span>
+              {mlEntities.map((ent, i) => {
+                const isMed = ent.label.toLowerCase() === "medication" || ent.label.toLowerCase() === "dosage";
+                const isDisease =
+                  ent.label.toLowerCase().includes("disease") ||
+                  ent.label.toLowerCase().includes("symptom") ||
+                  ent.label.toLowerCase().includes("disorder");
+
+                const badgeStyle = isMed
+                  ? "bg-teal-50 text-teal-800 border-teal-200"
+                  : isDisease
+                  ? "bg-rose-50 text-rose-800 border-rose-200"
+                  : "bg-slate-100 text-slate-700 border-slate-200";
+
+                return (
+                  <span
+                    key={i}
+                    className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[11px] font-medium ${badgeStyle}`}
+                    title={`Label: ${ent.label} · Confidence: ${Math.round(ent.score * 100)}%`}
+                  >
+                    <span className="opacity-70 text-[10px] uppercase font-bold">{ent.label}:</span>
+                    <span className="font-semibold">{ent.word}</span>
+                    <span className="opacity-60 text-[10px] font-mono">({Math.round(ent.score * 100)}%)</span>
+                  </span>
+                );
+              })}
             </div>
           )}
 

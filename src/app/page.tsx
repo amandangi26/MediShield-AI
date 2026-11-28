@@ -10,6 +10,7 @@ import {
   Camera,
   CheckCircle2,
   ChevronRight,
+  Cpu,
   Database,
   ExternalLink,
   FileSpreadsheet,
@@ -20,6 +21,7 @@ import {
   Globe,
   Layers,
   Lock,
+  Menu,
   Mic,
   OctagonAlert,
   QrCode,
@@ -36,6 +38,7 @@ import {
   Timer,
   UserCheck,
   Users,
+  X,
   Zap,
 } from "lucide-react";
 import Link from "next/link";
@@ -43,6 +46,7 @@ import { useState } from "react";
 
 export default function LandingPage() {
   const [activeStep, setActiveStep] = useState(0);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const WORKFLOW_STEPS = [
     {
@@ -98,12 +102,12 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-canvas text-navy selection:bg-teal-100 selection:text-medteal">
       {/* ======================================================== */}
-      {/* 1. TOP GLOBAL NAVIGATION BAR                             */}
+      {/* 1. TOP GLOBAL NAVIGATION BAR (RESPONSIVE)                */}
       {/* ======================================================== */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <Link href="/" className="flex items-center gap-3 group">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-teal-400 shadow-sm transition group-hover:bg-slate-800">
+          <Link href="/" className="flex items-center gap-2.5 sm:gap-3 group">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-teal-400 shadow-sm transition group-hover:bg-slate-800 shrink-0">
               <ShieldCheck className="h-5 w-5 text-teal-400" />
             </div>
             <div className="flex items-center gap-2">
@@ -116,12 +120,16 @@ export default function LandingPage() {
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
+          {/* Desktop Nav Links */}
+          <nav className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex">
             <a href="#safety-core" className="transition hover:text-slate-900">
               Bedside Safety
             </a>
             <a href="#smart-capture" className="transition hover:text-slate-900">
               Smart Ingestion
+            </a>
+            <a href="#clinical-ml" className="transition hover:text-slate-900">
+              Biomedical ML
             </a>
             <a href="#problem" className="transition hover:text-slate-900">
               Referral Network
@@ -131,23 +139,116 @@ export default function LandingPage() {
             </a>
           </nav>
 
-          <div className="flex items-center gap-3">
+          {/* Desktop CTAs */}
+          <div className="hidden sm:flex items-center gap-2.5 sm:gap-3">
             <Link
               href="/referral"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50 sm:px-3.5 sm:py-2"
             >
               <QrCode className="h-4 w-4 text-slate-500" />
               <span>Scan Referral QR</span>
             </Link>
             <Link
               href="/login"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2 sm:px-4 sm:py-2"
             >
               <Building2 className="h-4 w-4 text-slate-300" />
               <span>Hospital Sign In</span>
             </Link>
           </div>
+
+          {/* Mobile Right Controls: Fast Login + Hamburger Toggle */}
+          <div className="flex items-center gap-2 md:hidden">
+            <Link
+              href="/login"
+              className="sm:hidden inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-slate-800"
+            >
+              <Building2 className="h-3.5 w-3.5 text-slate-300" />
+              <span>Sign In</span>
+            </Link>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              className="inline-flex items-center justify-center rounded-lg border border-slate-200 bg-white p-2 text-slate-700 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-medteal"
+              aria-label="Toggle mobile menu"
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="h-5 w-5 text-slate-800" /> : <Menu className="h-5 w-5 text-slate-800" />}
+            </button>
+          </div>
         </div>
+
+        {/* Mobile Dropdown Menu Drawer */}
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-slate-200 bg-white/95 px-4 pb-6 pt-3 shadow-2xl backdrop-blur-xl animate-in slide-in-from-top-2 duration-150">
+            <div className="space-y-1 py-2">
+              <a
+                href="#safety-core"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 transition"
+              >
+                Bedside Safety
+              </a>
+              <a
+                href="#smart-capture"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 transition"
+              >
+                Smart Ingestion
+              </a>
+              <a
+                href="#clinical-ml"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 transition flex items-center justify-between"
+              >
+                <span>Biomedical Machine Learning</span>
+                <span className="rounded bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-medteal border border-teal-200">
+                  NER &amp; ViT
+                </span>
+              </a>
+              <a
+                href="#problem"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 transition"
+              >
+                Referral Network
+              </a>
+              <a
+                href="#security"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 transition"
+              >
+                Security &amp; DPDP
+              </a>
+              <a
+                href="#showcase"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 transition"
+              >
+                5-Min Evaluation Script
+              </a>
+            </div>
+
+            <div className="mt-4 pt-4 border-t border-slate-200 space-y-2.5">
+              <Link
+                href="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex w-full items-center justify-center gap-2 rounded-lg bg-medteal py-2.5 text-sm font-bold text-white shadow-sm hover:bg-teal-700"
+              >
+                <Building2 className="h-4 w-4" />
+                Hospital Console Sign In
+              </Link>
+              <Link
+                href="/referral"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white py-2.5 text-sm font-semibold text-slate-700 shadow-sm hover:bg-slate-50"
+              >
+                <QrCode className="h-4 w-4 text-slate-500" />
+                Scan Referral QR
+              </Link>
+            </div>
+          </div>
+        )}
       </header>
 
       {/* ======================================================== */}
@@ -544,6 +645,155 @@ export default function LandingPage() {
               <p className="mt-4 text-xs font-semibold text-amber-700">
                 ✓ Highlights abnormal lab metrics in 2 seconds
               </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ======================================================== */}
+      {/* 5.5. SPECIALIZED MEDICAL MACHINE LEARNING (NER & ViT)    */}
+      {/* ======================================================== */}
+      <section id="clinical-ml" className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 border-b border-slate-200">
+        <div className="mx-auto max-w-3xl text-center">
+          <div className="inline-flex items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-800">
+            <Cpu className="h-3.5 w-3.5 text-medteal" />
+            Specialized Point-of-Care Machine Learning
+          </div>
+          <h2 className="mt-3 text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+            Pre-Trained Biomedical Transformers at the Bedside
+          </h2>
+          <p className="mt-3 text-base text-slate-600 leading-relaxed">
+            While general conversational LLMs reason about care continuity, MediShield employs dedicated medical machine learning models for high-precision entity extraction and bedside computer vision screening.
+          </p>
+        </div>
+
+        <div className="mt-12 grid gap-6 lg:grid-cols-2">
+          {/* Model 1: Biomedical NER */}
+          <div className="card p-6 bg-white border-slate-200 shadow-md flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-teal-50 text-medteal">
+                    <Cpu className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-sm">Biomedical Token Classification</h3>
+                    <p className="font-mono text-[10px] text-slate-500">d4data/biomedical-ner-all</p>
+                  </div>
+                </div>
+                <span className="rounded bg-teal-50 px-2 py-0.5 text-[11px] font-semibold text-medteal border border-teal-200">
+                  NLP Transformer
+                </span>
+              </div>
+
+              <p className="mt-3.5 text-xs text-slate-600 leading-relaxed">
+                Parses unstructured ward notes, voice transcripts, and drug orders into structured clinical taxonomies without hallucination risk. Filters low-confidence noise (&lt;0.65) and cleans subword tokens automatically.
+              </p>
+
+              {/* Interactive Sample Simulation */}
+              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Sample Clinical Input:</p>
+                <p className="mt-1 text-xs font-medium text-slate-800 italic">
+                  &quot;Inj. Pantoprazole 40mg IV administered for acute epigastric pain with mild nausea.&quot;
+                </p>
+
+                <p className="mt-3 text-[10px] font-bold uppercase tracking-wider text-teal-800">
+                  Extracted Biomedical Entities (Zero Typing Required):
+                </p>
+                <div className="mt-1.5 flex flex-wrap gap-1.5">
+                  <span className="inline-flex items-center gap-1 rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-900">
+                    <span className="opacity-70 text-[9px] uppercase font-bold">Medication:</span>
+                    <span className="font-semibold">Pantoprazole</span>
+                    <span className="opacity-60 text-[10px] font-mono">(98%)</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-teal-200 bg-teal-50 px-2 py-0.5 text-[11px] font-medium text-teal-900">
+                    <span className="opacity-70 text-[9px] uppercase font-bold">Dosage:</span>
+                    <span className="font-semibold">40mg IV</span>
+                    <span className="opacity-60 text-[10px] font-mono">(95%)</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-900">
+                    <span className="opacity-70 text-[9px] uppercase font-bold">Sign_symptom:</span>
+                    <span className="font-semibold">epigastric pain</span>
+                    <span className="opacity-60 text-[10px] font-mono">(91%)</span>
+                  </span>
+                  <span className="inline-flex items-center gap-1 rounded-md border border-rose-200 bg-rose-50 px-2 py-0.5 text-[11px] font-medium text-rose-900">
+                    <span className="opacity-70 text-[9px] uppercase font-bold">Sign_symptom:</span>
+                    <span className="font-semibold">nausea</span>
+                    <span className="opacity-60 text-[10px] font-mono">(89%)</span>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Automatic JSONB storage in <code>details.ml_entities</code></span>
+              <span className="font-semibold text-medteal">Non-Blocking 5s Guard</span>
+            </div>
+          </div>
+
+          {/* Model 2: Vision Transformer X-Ray Triage */}
+          <div className="card p-6 bg-white border-slate-200 shadow-md flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div className="flex items-center gap-2">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-700">
+                    <Activity className="h-4 w-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-slate-900 text-sm">Chest Radiograph Vision Transformer</h3>
+                    <p className="font-mono text-[10px] text-slate-500">nickmuchi/vit-finetuned-chest-xray-pneumonia</p>
+                  </div>
+                </div>
+                <span className="rounded bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700 border border-indigo-200">
+                  ViT Classifier
+                </span>
+              </div>
+
+              <p className="mt-3.5 text-xs text-slate-600 leading-relaxed">
+                Screens uploaded chest radiographs at the moment of intake to alert attending ward staff to potential pulmonary consolidation before official radiology rounds.
+              </p>
+
+              {/* Interactive ViT Probability Simulation */}
+              <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+                <div className="flex items-center justify-between">
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Radiograph Inference Preview:</p>
+                  <span className="inline-flex items-center gap-1 rounded bg-red-100 px-2 py-0.5 text-[10px] font-bold text-red-700 border border-red-300">
+                    <AlertTriangle className="h-3 w-3" />
+                    High Risk: Pneumonia
+                  </span>
+                </div>
+
+                <div className="mt-3 space-y-2">
+                  <div>
+                    <div className="flex justify-between text-[11px] font-semibold text-slate-800">
+                      <span>PNEUMONIA</span>
+                      <span className="font-mono text-red-700 font-bold">91.2%</span>
+                    </div>
+                    <div className="mt-1 h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+                      <div className="h-full rounded-full bg-red-500" style={{ width: "91.2%" }} />
+                    </div>
+                  </div>
+
+                  <div>
+                    <div className="flex justify-between text-[11px] font-semibold text-slate-800">
+                      <span>NORMAL</span>
+                      <span className="font-mono text-slate-600">8.8%</span>
+                    </div>
+                    <div className="mt-1 h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+                      <div className="h-full rounded-full bg-emerald-500" style={{ width: "8.8%" }} />
+                    </div>
+                  </div>
+                </div>
+
+                <p className="mt-3 text-[10px] text-slate-500 italic">
+                  AI triage aid — triggers instant clinical alert and attaches to inter-hospital transfer referral.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+              <span>Saved in <code>details.ml_imaging_triage</code></span>
+              <span className="font-semibold text-indigo-700">Runs Parallel to Gemini Vision</span>
             </div>
           </div>
         </div>

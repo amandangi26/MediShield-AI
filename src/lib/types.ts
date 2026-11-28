@@ -38,6 +38,26 @@ export interface ReportValue {
   status: "normal" | "abnormal";
 }
 
+export interface BiomedicalEntity {
+  label: string;
+  word: string;
+  score: number;
+}
+
+export interface XRayPrediction {
+  label: string;
+  score: number;
+}
+
+export interface XRayTriageResult {
+  model?: string;
+  top_label?: string;
+  confidence?: number;
+  is_high_risk?: boolean;
+  predictions?: XRayPrediction[];
+  status?: string;
+}
+
 export interface HybridRecordDetails {
   structured?: Record<string, unknown>;
   unstructured_notes?: string;
@@ -46,6 +66,8 @@ export interface HybridRecordDetails {
   report_values?: ReportValue[];
   file_url?: string;
   capture_mode?: CaptureMode;
+  ml_entities?: BiomedicalEntity[];
+  ml_imaging_triage?: XRayTriageResult;
   [key: string]: unknown;
 }
 

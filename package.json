@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
+    "@huggingface/inference": "^4.13.33",
     "@supabase/ssr": "^0.6.1",
     "@supabase/supabase-js": "^2.49.0",
     "html5-qrcode": "^2.3.8",

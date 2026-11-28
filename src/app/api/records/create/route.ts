@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { authorizePatient, jsonError } from "@/lib/access";
 import { cleanString, readBody, route } from "@/lib/api";
 import { embedText } from "@/lib/gemini";
+import { extractBiomedicalNer } from "@/lib/ml";
 import { buildEmbeddingContent, parseRecordInput, parseSeverity } from "@/lib/records";
 import { createServiceClient } from "@/lib/supabase/server";
 import type { ClinicalRecord } from "@/lib/types";
@@ -14,6 +15,33 @@ export const POST = route(async (request) => {
 
   const input = parseRecordInput(body);
   if (typeof input === "string") return jsonError(input, 400);
+
+  // If ml_entities was not pre-populated by client, extract via Biomedical NER (non-blocking)
+  if (!input.details.ml_entities || !Array.isArray(input.details.ml_entities) || input.details.ml_entities.length === 0) {
+    const structuredStr = input.details.structured
+      ? Object.entries(input.details.structured)
+          .map(([k, v]) => `${k}: ${v}`)
+          .join(", ")
+      : "";
+    const textToAnalyze = [
+      input.title,
+      structuredStr,
+      input.details.unstructured_notes || "",
+    ]
+      .filter(Boolean)
+      .join(". ");
+
+    if (textToAnalyze.trim()) {
+      try {
+        const ner = await extractBiomedicalNer(textToAnalyze);
+        if (ner.entities && ner.entities.length > 0) {
+          input.details.ml_entities = ner.entities;
+        }
+      } catch (nerErr) {
+        console.warn("[records/create] Non-blocking NER error:", nerErr);
+      }
+    }
+  }
 
   const aiAlert = cleanString(body.ai_alert, 1000) || null;
   let aiSeverity = parseSeverity(body.ai_severity);
