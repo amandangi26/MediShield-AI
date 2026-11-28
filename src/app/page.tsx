@@ -102,224 +102,219 @@ export default function LandingPage() {
       {/* ======================================================== */}
       <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center gap-3">
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-navy text-teal-400 shadow-md">
-                <ShieldCheck className="h-6 w-6 text-teal-400" />
-              </div>
-              <div className="flex flex-col">
-                <span className="text-lg font-bold tracking-tight text-navy">
-                  MediShield <span className="text-medteal">AI</span>
-                </span>
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">
-                  Clinical Continuity Infrastructure
-                </span>
-              </div>
-            </Link>
+          <Link href="/" className="flex items-center gap-3 group">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-teal-400 shadow-sm transition group-hover:bg-slate-800">
+              <ShieldCheck className="h-5 w-5 text-teal-400" />
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="text-base font-bold tracking-tight text-slate-900">
+                MediShield <span className="font-semibold text-medteal">CDS</span>
+              </span>
+              <span className="hidden sm:inline-block rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
+                Inpatient Safety
+              </span>
+            </div>
+          </Link>
 
-            <span className="hidden items-center gap-1.5 rounded-full border border-teal-200 bg-teal-50 px-2.5 py-0.5 text-xs font-semibold text-medteal md:inline-flex">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              Live Clinical Pilot
-            </span>
-          </div>
-
-          <nav className="hidden items-center gap-6 text-sm font-medium text-slate-600 lg:flex">
-            <a href="#problem" className="transition hover:text-medteal">
-              The Care Gap
+          <nav className="hidden items-center gap-8 text-sm font-medium text-slate-600 md:flex">
+            <a href="#safety-core" className="transition hover:text-slate-900">
+              Bedside Safety
             </a>
-            <a href="#smart-capture" className="transition hover:text-medteal">
-              Smart Capture
+            <a href="#smart-capture" className="transition hover:text-slate-900">
+              Smart Ingestion
             </a>
-            <a href="#safety-core" className="transition hover:text-medteal">
-              AI Safety Guard
+            <a href="#problem" className="transition hover:text-slate-900">
+              Referral Network
             </a>
-            <a href="#architecture" className="transition hover:text-medteal">
-              Architecture
-            </a>
-            <a href="#security" className="transition hover:text-medteal">
-              Security &amp; Privacy
-            </a>
-            <a href="#showcase" className="transition hover:text-medteal">
-              Live Showcase
+            <a href="#security" className="transition hover:text-slate-900">
+              Security &amp; DPDP
             </a>
           </nav>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-3">
             <Link
               href="/referral"
-              className="btn border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:border-slate-400 hover:bg-slate-50 sm:px-4 sm:py-2 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 shadow-sm transition hover:border-slate-300 hover:bg-slate-50"
             >
-              <ScanLine className="h-4 w-4 text-slate-600" />
-              <span className="hidden sm:inline">Scan Referral QR</span>
-              <span className="sm:hidden">Scan QR</span>
+              <QrCode className="h-4 w-4 text-slate-500" />
+              <span>Scan Referral QR</span>
             </Link>
             <Link
               href="/login"
-              className="btn bg-medteal px-3.5 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-teal-700 sm:px-5 sm:py-2 sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 focus-visible:ring-offset-2"
             >
-              <Building2 className="h-4 w-4" />
-              Hospital Login
+              <Building2 className="h-4 w-4 text-slate-300" />
+              <span>Hospital Sign In</span>
             </Link>
           </div>
         </div>
       </header>
 
       {/* ======================================================== */}
-      {/* 2. HERO SECTION — HIGH IMPACT & AUTHORITY                */}
+      {/* 2. HERO SECTION — PROFESSIONAL CLINICAL WORKSTATION UI   */}
       {/* ======================================================== */}
-      <section className="relative overflow-hidden bg-navy pb-24 pt-16 text-white lg:pb-32 lg:pt-20">
-        {/* Subtle grid background glow */}
-        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-teal-900/30 via-navy to-navy" />
-        <div className="pointer-events-none absolute -right-20 top-20 h-96 w-96 rounded-full bg-teal-500/10 blur-3xl" />
-        <div className="pointer-events-none absolute -left-20 bottom-10 h-80 w-80 rounded-full bg-indigo-500/10 blur-3xl" />
+      <section className="relative overflow-hidden bg-gradient-to-b from-white via-slate-50/70 to-slate-100/50 pb-20 pt-14 lg:pb-28 lg:pt-20 border-b border-slate-200">
+        {/* Subtle architectural dot grid pattern */}
+        <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:24px_24px] opacity-40" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="grid items-center gap-12 lg:grid-cols-12 lg:gap-8">
             {/* Left Hero Column */}
             <div className="lg:col-span-7 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-teal-500/30 bg-teal-950/60 px-3 py-1 text-xs font-medium text-teal-300 backdrop-blur-sm">
-                <Sparkles className="h-3.5 w-3.5 text-teal-400" />
-                Next-Gen Health Architecture · Powered by Google Gemini 2.5 &amp; Supabase pgvector
+              <div className="inline-flex items-center gap-2 rounded-full border border-teal-200 bg-teal-50/80 px-3 py-1 text-xs font-medium text-teal-800">
+                <span className="h-1.5 w-1.5 rounded-full bg-teal-600" />
+                Clinical Decision Support Infrastructure
               </div>
 
-              <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl leading-[1.1]">
-                Autonomous Bedside Safety &amp; Inter-Hospital{" "}
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-teal-400 to-emerald-300">
-                  Clinical Continuity
+              <h1 className="text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl lg:text-6xl leading-[1.12]">
+                Eliminate medication errors at the bedside.{" "}
+                <span className="text-medteal">
+                  Guarantee continuity across shifts.
                 </span>
               </h1>
 
-              <p className="max-w-2xl text-lg leading-relaxed text-slate-300">
-                In local clinics and mid-tier hospitals, doctors are on the ward for only 2 hours while
-                rotating nurses change shifts three times a day. MediShield AI closes the critical care gap:
-                turning patient wristbands into intelligent digital twins with real-time duplicate-dose interception,
-                multimodal smart capture, and cryptographically consent-gated referrals.
+              <p className="max-w-2xl text-base text-slate-600 leading-relaxed sm:text-lg">
+                In local clinics and secondary hospitals, rotating staff and handwritten logs create dangerous blind spots. MediShield turns patient wristbands into intelligent clinical sentinels—blocking duplicate injections before administration, capturing observations in seconds, and enabling secure, consent-gated referrals.
               </p>
 
-              {/* Core Feature Badges */}
-              <div className="flex flex-wrap gap-2 pt-1 text-xs font-semibold text-slate-300">
-                <span className="rounded-md bg-slate-800/80 px-2.5 py-1 border border-slate-700/60">
-                  ✓ Salted SHA-256 Aadhaar Privacy
-                </span>
-                <span className="rounded-md bg-slate-800/80 px-2.5 py-1 border border-slate-700/60">
-                  ✓ 24-Hour AI Conflict Guard
-                </span>
-                <span className="rounded-md bg-slate-800/80 px-2.5 py-1 border border-slate-700/60">
-                  ✓ Zero-Audio Voice &amp; Vision Capture
-                </span>
-                <span className="rounded-md bg-slate-800/80 px-2.5 py-1 border border-slate-700/60">
-                  ✓ Zero-Hallucination RAG Citations
-                </span>
-              </div>
-
-              {/* Hero Action Buttons */}
-              <div className="flex flex-wrap items-center gap-3.5 pt-4">
+              {/* Actions */}
+              <div className="flex flex-wrap items-center gap-3 pt-2">
                 <Link
                   href="/login"
-                  className="btn bg-medteal px-6 py-3.5 text-base font-bold text-white shadow-lg shadow-teal-950/50 hover:bg-teal-600"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-medteal px-5 py-3 text-sm font-semibold text-white shadow-md shadow-teal-900/10 transition hover:bg-teal-800"
                 >
-                  <Building2 className="h-5 w-5" />
-                  Launch Hospital Console
-                  <ArrowRight className="h-4 w-4 ml-1" />
+                  <Building2 className="h-4 w-4" />
+                  Access Hospital Console
+                  <ArrowRight className="h-4 w-4 ml-0.5" />
                 </Link>
                 <Link
                   href="/referral"
-                  className="btn border border-slate-600 bg-slate-800/60 px-5 py-3.5 text-base font-semibold text-slate-200 hover:border-slate-500 hover:bg-slate-800"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-5 py-3 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 hover:border-slate-400"
                 >
-                  <ScanLine className="h-5 w-5 text-teal-400" />
-                  Verify Referral QR &amp; Consent
+                  <ScanLine className="h-4 w-4 text-slate-500" />
+                  Verify Referral Wristband
                 </Link>
               </div>
 
-              <div className="flex items-center gap-3 pt-2 text-xs text-slate-400">
-                <span className="flex items-center gap-1 text-emerald-400 font-semibold">
-                  <CheckCircle2 className="h-3.5 w-3.5" />
-                  Production Ready Build
-                </span>
-                <span>·</span>
-                <span>Zero backend server needed (Serverless Next.js App Router)</span>
+              {/* Minimal Clinical Safeguard Trust Proofs */}
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-4 border-t border-slate-200/80">
+                <div className="flex items-start gap-2.5">
+                  <ShieldAlert className="h-4 w-4 text-medteal shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-slate-900">Pre-Commit Interceptor</p>
+                    <p className="text-[11px] text-slate-500">12h duplicate dose block</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Mic className="h-4 w-4 text-medteal shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-slate-900">Local Zero-Audio Dictation</p>
+                    <p className="text-[11px] text-slate-500">Browser speech synthesis</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-2.5">
+                  <Lock className="h-4 w-4 text-medteal shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-xs font-semibold text-slate-900">Aadhaar Consent Gate</p>
+                    <p className="text-[11px] text-slate-500">Salted SHA-256 DPDP compliant</p>
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Right Hero Column — Interactive Bedside Safety HUD Mockup */}
+            {/* Right Hero Column — Realistic Bedside Clinical Tablet Terminal */}
             <div className="lg:col-span-5">
-              <div className="relative mx-auto max-w-md rounded-2xl border border-slate-700 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-xl">
-                {/* HUD Header */}
-                <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <div className="relative mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl shadow-slate-200/50">
+                {/* Station Header */}
+                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
                   <div className="flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 animate-ping" />
-                    <span className="text-xs font-bold uppercase tracking-wider text-teal-400">
-                      Live Bedside Safety Monitor
+                    <span className="h-2 w-2 rounded-full bg-emerald-500" />
+                    <span className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                      Bedside Station · Ward 3B
                     </span>
                   </div>
-                  <span className="font-mono text-xs font-bold text-slate-400">UHID: MS-2026-1042</span>
+                  <span className="font-mono text-xs font-medium text-slate-400">Bed 12</span>
                 </div>
 
-                {/* Patient Summary Card */}
-                <div className="mt-3.5 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5">
+                {/* Patient Identification Card */}
+                <div className="mt-3.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
                   <div className="flex items-start justify-between">
                     <div>
-                      <p className="font-bold text-white">Ramesh Sharma, 54 Y · Male</p>
-                      <p className="text-xs text-slate-400 font-mono mt-0.5">
-                        Aadhaar: •••• •••• 9012 (Salt-Hashed) · Ward 3B
+                      <div className="flex items-center gap-2">
+                        <p className="font-bold text-slate-900 text-sm">Ramesh Sharma</p>
+                        <span className="rounded bg-slate-200/70 px-1.5 py-0.5 text-[10px] font-medium text-slate-700">
+                          54 Y · Male
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 font-mono mt-0.5">
+                        UHID: MS-2026-1042 · Aadhaar: •••• 9012
                       </p>
                     </div>
-                    <span className="rounded-md bg-teal-950 px-2 py-0.5 text-[11px] font-semibold text-teal-300 border border-teal-800">
-                      Admitted
+                    <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 border border-emerald-200">
+                      Active
                     </span>
                   </div>
-                  <p className="mt-2 text-xs text-amber-300 font-medium flex items-center gap-1">
-                    <AlertTriangle className="h-3.5 w-3.5 text-amber-400 shrink-0" />
-                    Allergies: Penicillin, Sulfa Drugs
-                  </p>
+                  <div className="mt-2 flex items-center gap-1.5 text-xs text-amber-800 font-medium bg-amber-50 rounded-md px-2 py-1 border border-amber-200/60">
+                    <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                    <span>Known Allergies: Penicillin, Sulfa derivatives</span>
+                  </div>
                 </div>
 
-                {/* HARD RED SAFETY ALERT SIMULATION */}
-                <div className="mt-3.5 rounded-xl border-2 border-red-500 bg-red-950/70 p-3.5 text-red-100 shadow-lg shadow-red-950/40">
+                {/* CLINICAL DECISION SUPPORT ALERT BANNER */}
+                <div className="mt-3.5 rounded-xl border border-rose-200 bg-rose-50/70 p-3.5 text-rose-950 shadow-sm">
                   <div className="flex items-start gap-2.5">
-                    <OctagonAlert className="h-5 w-5 text-red-400 shrink-0 mt-0.5" />
+                    <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-rose-100 text-rose-700 shrink-0">
+                      <ShieldAlert className="h-4 w-4" />
+                    </div>
                     <div className="space-y-1">
-                      <p className="text-xs font-extrabold uppercase tracking-wider text-red-400">
-                        Hard Red Safety Intercept · Gemini AI
+                      <div className="flex items-center justify-between">
+                        <p className="text-xs font-bold text-rose-900">
+                          Medication Administration Advisory
+                        </p>
+                        <span className="text-[10px] font-semibold uppercase tracking-wider text-rose-700 bg-rose-100 px-1.5 py-0.5 rounded">
+                          Duplicate Intercepted
+                        </span>
+                      </div>
+                      <p className="text-xs font-semibold text-slate-900">
+                        Inj. Pantoprazole 40mg IV
                       </p>
-                      <p className="text-xs font-semibold leading-snug text-white">
-                        DUPLICATE DOSE BLOCKED: Inj. Pantoprazole 40mg IV
-                      </p>
-                      <p className="text-[11px] text-red-200 leading-relaxed">
-                        Already administered 2 hours ago by Shift Staff. Prevented duplicate dosage conflict.
+                      <p className="text-[11px] text-slate-600 leading-relaxed">
+                        Already administered 2 hours ago (08:30 IST) by Morning Shift. Second dose held to prevent contraindication.
                       </p>
                     </div>
                   </div>
                 </div>
 
-                {/* Smart Capture Stream & RAG Citation */}
+                {/* Bedside Ingestion Stream & Assistant Reference */}
                 <div className="mt-3.5 space-y-2">
-                  <div className="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/80 px-3 py-2 text-xs">
-                    <span className="flex items-center gap-1.5 text-slate-300">
-                      <Mic className="h-3.5 w-3.5 text-teal-400" />
-                      Voice Note (Hinglish): &quot;Dal khila diya, nausea mild&quot;
+                  <div className="flex items-center justify-between rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs">
+                    <span className="flex items-center gap-1.5 text-slate-700">
+                      <Mic className="h-3.5 w-3.5 text-medteal" />
+                      Voice Note: &quot;Dal khila diya, nausea mild&quot;
                     </span>
-                    <span className="font-semibold text-emerald-400">Auto-Mapped</span>
+                    <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
+                      Diet Auto-Mapped
+                    </span>
                   </div>
 
-                  <div className="rounded-lg border border-teal-900/60 bg-teal-950/40 p-2.5 text-xs text-teal-200">
-                    <div className="flex items-center gap-1 font-semibold text-teal-300 text-[11px]">
-                      <Bot className="h-3.5 w-3.5 text-teal-400" />
-                      Clinical Assistant Grounded Answer:
+                  <div className="rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-xs">
+                    <div className="flex items-center gap-1.5 font-semibold text-slate-800 text-[11px]">
+                      <Stethoscope className="h-3.5 w-3.5 text-medteal" />
+                      Clinical Inquiry Reference:
                     </div>
-                    <p className="mt-1 text-[11px] text-slate-300 leading-relaxed">
-                      &quot;Platelets low at 95,000 /cumm [CBC Report - 08:30 IST]. No MRI scan found: Not recorded in patient file.&quot;
+                    <p className="mt-1 text-[11px] text-slate-600 leading-relaxed font-mono">
+                      Platelets: 95,000 /cumm [CBC Report - 08:30 IST]
                     </p>
                   </div>
                 </div>
 
-                {/* Bottom live stats */}
-                <div className="mt-3.5 flex items-center justify-between border-t border-slate-800 pt-2.5 text-[11px] text-slate-400">
-                  <span className="flex items-center gap-1">
-                    <Lock className="h-3 w-3 text-teal-400" />
-                    Consent-Gated Referral: Active
+                {/* Bottom Status Indicator */}
+                <div className="mt-3.5 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px] text-slate-500">
+                  <span className="flex items-center gap-1.5">
+                    <Lock className="h-3 w-3 text-slate-400" />
+                    Referral Consent Gate Active
                   </span>
-                  <span className="font-mono text-teal-400 font-semibold">pgvector 768-Dim</span>
+                  <span className="text-slate-600 font-medium">Wristband QR Linked</span>
                 </div>
               </div>
             </div>
